@@ -109,11 +109,31 @@ Format tiap lowongan di `jobs`:
 | `c` | nama perusahaan |
 | `r` | posisi |
 | `k` | kategori: `direct`, `adjacent`, `general`, `backup` |
-| `u` | link lowongan (https) |
-| `s` | status: `baru`, `buka`, `cek`, `program` |
-| `dl` | deadline `YYYY-MM-DD` (opsional) |
+| `u` | link lowongan (https) — halaman yang sudah dibuka & dicek |
+| `s` | status: `baru` (diposting ≤3 hari), `buka` (terverifikasi buka), `cek`, `program` |
+| `dl` | deadline `YYYY-MM-DD` — hanya kalau tertulis jelas di postingan (opsional) |
+| `p` | tanggal diposting `YYYY-MM-DD` (opsional) |
 | `m` | lokasi · durasi · sistem kerja |
-| `n` | catatan singkat |
+| `n` | ringkasan isi kerja & syarat penting |
+| `fit` | skor kecocokan 0–100 dengan profil (lihat di bawah) |
+| `why` | alasan singkat skor `fit` |
 | `added` | tanggal masuk daftar `YYYY-MM-DD` |
+| `v` | tanggal terakhir dicek masih buka `YYYY-MM-DD` |
 
 `updated` di atas file = tanggal update terakhir (tampil di halaman).
+
+### Skor "Paling cocok untukku" (`fit`)
+
+Profil: S1 Manajemen konsentrasi Keuangan FEB UI semester 7, mulai Januari 2027, 3–6 bulan,
+Jakarta/Tangerang/BSD/remote, FMVA sedang ditempuh, belum ada pengalaman kerja Finance.
+
+| bobot | kriteria |
+|---|---|
+| 40 | relevansi Finance & isi kerja analitis (IB/equity/FP&A/strategi keuangan tinggi; admin/operasional rendah) |
+| 25 | kelayakan: menerima mahasiswa aktif semester 7 (turun tajam kalau wajib fresh grad / tidak ada kelas aktif) |
+| 20 | waktu: bisa mulai Januari 2027 & durasi 3–6 bulan |
+| 10 | lokasi & sistem kerja dalam area |
+| 5 | brand / eksposur industri |
+
+Lowongan yang tidak memenuhi syarat dasar (wajib fresh graduate, mulai sebelum Desember,
+di luar area) tidak dimasukkan.

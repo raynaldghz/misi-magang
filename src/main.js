@@ -178,14 +178,21 @@ $('#quick').addEventListener('submit',e=>{e.preventDefault();const u=$('#qU').va
 
 /* ---------- lowongan ---------- */
 const JOBS=JOBDATA.jobs||[];const JUPD=JOBDATA.updated||'';
-const SL={baru:['tag hot','Baru'],buka:['tag ok','Terlihat buka'+(JUPD?' ('+fmt(JUPD)+')':'')],cek:['tag','Status perlu dicek'],program:['tag','Program / jalur']};
+const SL={baru:['tag hot','Baru'],buka:['tag ok','Terverifikasi buka'],cek:['tag','Status perlu dicek'],program:['tag','Program / jalur']};
 const BOARDS=[['LinkedIn · finance intern','https://www.linkedin.com/jobs/search/?keywords=finance%20intern&location=Jakarta%2C%20Indonesia&f_TPR=r604800'],['LinkedIn · equity research intern','https://www.linkedin.com/jobs/search/?keywords=equity%20research%20intern&location=Indonesia'],['LinkedIn · analyst intern','https://www.linkedin.com/jobs/search/?keywords=analyst%20intern&location=Jakarta%2C%20Indonesia&f_TPR=r604800'],['JobStreet · finance intern','https://id.jobstreet.com/finance-intern-jobs/in-Jakarta-Raya'],['Indeed · finance intern','https://id.indeed.com/jobs?q=finance+intern&l=Jakarta'],['Glints · finance intern','https://glints.com/id/opportunities/jobs/explore?keyword=finance%20intern&country=ID'],['Kalibrr','https://www.kalibrr.com/id-ID/job-board'],['Dealls','https://dealls.com/loker'],['Magenta BUMN','https://magenta.bumn.go.id'],['CFA Society Indonesia · career','https://www.cfasociety.org/indonesia/society-news-resources/career-center']];
 const TARGETS=['Mandiri Sekuritas','BRI Danareksa Sekuritas','BNI Sekuritas','Trimegah Sekuritas','Mirae Asset Sekuritas','OCBC Sekuritas','Samuel Sekuritas','Ciptadana Sekuritas','Sucor Sekuritas','Indo Premier Sekuritas','Manulife Investment Management','Schroders Indonesia','Bank Mandiri','BCA','BRI','UOB Indonesia','OCBC Indonesia','Danareksa','Mandiri Capital Indonesia','Bibit','Pluang','Ajaib'];
 const SITES=[['linkedin','LinkedIn','#0a66c2','Li'],['kalibrr','Kalibrr','#1f4fd1','K'],['workable','Workable','#00756a','W'],['trakstar','Mekari Careers','#4b4fd8','Mk'],['semesteria','Semesteria','#7b3fe4','S'],['kitalulus','KitaLulus','#1d8fd6','KL'],['bi.go.id','Bank Indonesia','#14407f','BI'],['jobstreet','JobStreet','#d6036f','JS'],['indeed','Indeed','#2557a7','In'],['glints','Glints','#e8572a','G'],['dealls','Dealls','#5a46d6','D'],['magenta','Magenta BUMN','#b0124f','MB'],['cfasociety','CFA Society Indonesia','#24345e','CFA']];
 function site(u){let h='';try{h=new URL(u).hostname.replace(/^www\./,'')}catch(e){}const m=SITES.find(s=>h.includes(s[0]));return m?{n:m[1],c:m[2],m:m[3],h}:{n:h||'Situs',c:'#55575d',m:(h[0]||'?').toUpperCase(),h}}
 const logo=s=>`<span class="logo" style="background:${s.c}" aria-hidden="true">${esc(s.m)}</span>`;
+const jfit=j=>typeof j.fit==='number'?j.fit:Math.round((CATW[j.k]||0)*1.6+(j.s==='baru'||j.s==='buka'?20:5));
+const JSORT={fit:['Paling cocok untukku',(a,b)=>jfit(b)-jfit(a)||(a.dl||'9999').localeCompare(b.dl||'9999')],
+  new:['Terbaru diposting',(a,b)=>(b.p||'').localeCompare(a.p||'')||jfit(b)-jfit(a)],
+  dl:['Deadline terdekat',(a,b)=>(a.dl&&a.dl>=today()?a.dl:'9999').localeCompare(b.dl&&b.dl>=today()?b.dl:'9999')||jfit(b)-jfit(a)],
+  az:['Perusahaan A–Z',(a,b)=>a.c.localeCompare(b.c,'id')]};
 function renderJobs(){if(JUPD)$('#jUpd').textContent=pd(JUPD).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});const have=new Set(state.apps.map(a=>a.url));
-  $('#jobs').innerHTML=JOBS.map((j,i)=>{const[cl,lb]=SL[j.s]||SL.cek;const urg=j.dl&&j.dl>=today();const st=site(j.u);return `<article class="job"><div class="via">${logo(st)}<div><b>${esc(st.n)}</b><br><span>${esc(st.h)}</span></div></div><div class="jmain"><div class="row"><span class="${cl}">${lb}</span>${urg?`<span class="tag hot">Deadline ${fmt(j.dl)}</span>`:''}<span class="tag">${CATS[j.k]}</span></div><h4>${esc(j.r)}</h4><div><b>${esc(j.c)}</b> · <span class="small mute">${esc(j.m)}</span></div><p class="small jn" style="margin:4px 0">${esc(j.n)}</p></div><div class="row jact"><a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)" href="${esc(j.u)}" target="_blank" rel="noopener">Buka ↗</a>${have.has(j.u)?'<span class="tag ok">Sudah di tracker</span>':`<button class="btn sm pri" data-job="${i}" type="button">+ Ke tracker</button>`}</div></article>`}).join('');
+  const srt=JSORT[UI.jobsSort]?UI.jobsSort:'fit';$('#jSort').value=srt;
+  const order=JOBS.map((j,i)=>[j,i]).sort((x,y)=>JSORT[srt][1](x[0],y[0]));
+  $('#jobs').innerHTML=order.map(([j,i])=>{const[cl,lb]=SL[j.s]||SL.cek;const f=jfit(j);const urg=j.dl&&j.dl>=today();const st=site(j.u);return `<article class="job"><div class="via">${logo(st)}<div><b>${esc(st.n)}</b><br><span>${esc(st.h)}</span></div></div><div class="jmain"><div class="row"><span class="${cl}">${lb}</span>${urg?`<span class="tag hot">Deadline ${fmt(j.dl)}</span>`:''}<span class="tag">${CATS[j.k]}</span><span class="fit ${f>=80?'hi':f>=60?'mid':''}" title="${esc(j.why||'Skor kecocokan dengan profilmu')}">Cocok ${f}</span></div><h4>${esc(j.r)}</h4><div><b>${esc(j.c)}</b> · <span class="small mute">${esc(j.m)}</span></div><p class="small jn" style="margin:4px 0">${esc(j.n)}</p>${j.why?`<p class="small jwhy"><b>Kenapa skor ${f}:</b> ${esc(j.why)}</p>`:''}${j.p||j.v?`<p class="small mute jdate">${j.p?'Diposting '+esc(fmt(j.p)):''}${j.p&&j.v?' · ':''}${j.v?'dicek '+esc(fmt(j.v)):''}</p>`:''}</div><div class="row jact"><a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)" href="${esc(j.u)}" target="_blank" rel="noopener">Buka ↗</a>${have.has(j.u)?'<span class="tag ok">Sudah di tracker</span>':`<button class="btn sm pri" data-job="${i}" type="button">+ Ke tracker</button>`}</div></article>`}).join('');
   $('#boards').innerHTML=BOARDS.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${logo(site(u))}${esc(n)} ↗</a>`).join('');
   const li=logo(site('https://www.linkedin.com'));
   $('#targets').innerHTML=TARGETS.map(n=>`<a href="https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(n+' intern')}&location=Indonesia" target="_blank" rel="noopener">${li}${esc(n)}</a>`).join('')}
@@ -253,7 +260,7 @@ let imArm=0;$('#imB').onclick=()=>{let d;try{d=JSON.parse($('#imT').value)}catch
   state=norm(d);persist();$('#imT').value='';$('#imMsg').textContent='Impor berhasil.'};
 
 /* ---------- tampilan: list/grid & tema ---------- */
-const UIK='magang-ui';let UI={jobs:'grid',tracker:'list'};
+const UIK='magang-ui';let UI={jobs:'grid',tracker:'list',jobsSort:'fit'};
 try{Object.assign(UI,JSON.parse(localStorage.getItem(UIK)||'{}'))}catch(e){}
 function applyUI(){for(const g of document.querySelectorAll('.vt'))for(const b of g.querySelectorAll('[data-lay]'))b.setAttribute('aria-pressed',UI[g.dataset.for]===b.dataset.lay);
   $('#jobs').classList.toggle('list',UI.jobs==='list')}
@@ -266,6 +273,8 @@ function applyTheme(){const t=localStorage.getItem('theme')||'auto';const[k,l]=T
   $('#theme').innerHTML=`<svg viewBox="0 0 16 16" aria-hidden="true">${IC[k]}</svg>${l}`;$('#theme').title='Tema: '+l+' (klik untuk ganti)'}
 $('#theme').onclick=()=>{const t=localStorage.getItem('theme')||'auto';const n=THEMES[(THEMES.findIndex(x=>x[0]===t)+1)%THEMES.length][0];
   try{localStorage.setItem('theme',n)}catch(e){}applyTheme()};
+$('#jSort').innerHTML=Object.entries(JSORT).map(([k,[l]])=>`<option value="${k}">${l}</option>`).join('');
+$('#jSort').addEventListener('change',e=>{UI.jobsSort=e.target.value;try{localStorage.setItem(UIK,JSON.stringify(UI))}catch(x){}renderJobs()});
 applyTheme();applyUI();
 
 /* ---------- routing ---------- */

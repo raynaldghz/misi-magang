@@ -135,3 +135,15 @@ h3.sec{font-size:20px;margin-top:30px}
 .chd{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .cmeta{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .cnext{margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}
+
+/* lowongan: urutkan & skor cocok */
+.sectools{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.jsort{min-width:210px}
+.jsort select{min-height:38px;padding-block:4px}
+.fit{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--line);background:var(--bg);white-space:nowrap;cursor:help}
+.fit.mid{border-color:var(--ink)}
+.fit.hi{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.jwhy{margin:2px 0;padding:6px 10px;border-radius:8px;background:var(--bg)}
+.jdate{margin:2px 0 0}
+.jobs.list .jwhy{display:none}
+@media(max-width:600px){.sectools{width:100%}.jsort{flex:1}}
