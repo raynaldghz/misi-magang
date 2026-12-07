@@ -5,73 +5,26 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Misi Magang Raynald</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
-<style>
-/* VOICE: tegas, rapi, seperti alat kerja analis — tanpa basa-basi.
-   IDEA: panel instrumen / pita ticker: setiap hari = satu tick di skala menuju Januari 2027.
-   PICTURE: skala harian horizontal besar dengan jarum oranye di "hari ini", readout lamaran di atasnya.
-   COLOUR and TYPE: aluminium #e9eaec, hitam, oranye #ff4f00; malam #141517. Geist 500 + Geist.
-   LAYOUT: readout + skala penuh lebar, aksi cepat di bawah, tab untuk tracker/lowongan/template/setelan. */
-:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f6f6f7,#1c1d20);--ink:light-dark(#0c0c0d,#ececee);--mute:light-dark(#5b5d63,#9a9ca3);--line:light-dark(#c9cbd0,#2e3035);--acc:#ff4f00;--acc2:light-dark(#c23c00,#ff7a3d);--ok:light-dark(#1d7a46,#4cc47f);--bad:light-dark(#b3261e,#ff6b61)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
-h1,h2,h3{font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
-a{color:var(--acc2)}
-button,input,select,textarea{font:inherit;color:inherit}
-.band{padding:clamp(20px,3.5vw,48px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
-.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500;white-space:nowrap}
-.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}.btn.hot{background:var(--acc);color:#fff;border-color:var(--acc)}.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
-input,select,textarea{min-height:44px;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);width:100%}
-textarea{min-height:90px;resize:vertical}
-label{font-size:13px;color:var(--mute);display:grid;gap:4px}
-.mute{color:var(--mute)}.small{font-size:13px}.num{font-variant-numeric:tabular-nums}
-.scroll,pre{overflow-x:auto}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
-</style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 
-<style>
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;font-weight:600}.dot{width:12px;height:12px;border-radius:50%;background:var(--acc)}
-.sync{font-size:13px;color:var(--mute)}
-nav.tabs{display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
-nav.tabs a{flex:none;padding:12px 14px;text-decoration:none;color:var(--mute);font-weight:500;border-bottom:3px solid transparent;min-height:44px}
-nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
-</style>
-<header class="top"><div class="brand"><span class="dot"></span>Misi Magang · Raynald</div><div class="sync" id="sync">Memuat data…</div></header>
+<header class="top"><div class="brand"><span class="dot"></span>Misi Magang · Raynald</div><div class="acct"><span class="sync" id="sync">Memuat data…</span><button class="btn sm" id="logout" type="button" hidden>Keluar</button></div></header>
+<section class="band login" id="login" hidden><div class="wrap">
+  <div class="panel login-card">
+    <h2 style="font-size:clamp(28px,4vw,40px)">Masuk dulu</h2>
+    <p class="mute" style="margin:10px 0 18px">Data tracker tersimpan di akun Supabase kamu dan dilindungi Row Level Security — hanya akunmu yang bisa membaca dan menulisnya. Masukkan email, nanti dikirimi link masuk (tanpa password).</p>
+    <form id="loginF" class="login-row">
+      <label>Email<input id="loginE" type="email" inputmode="email" autocomplete="email" required placeholder="nama@email.com"></label>
+      <button class="btn hot" type="submit" id="loginB">Kirim magic link</button>
+    </form>
+    <p class="small mute" id="loginMsg" role="status" style="margin:12px 0 0"></p>
+  </div>
+</div></section>
+<div id="app" hidden>
 <nav class="tabs" id="tabs"><a href="#hari-ini">Hari ini</a><a href="#tracker">Tracker</a><a href="#lowongan">Lowongan</a><a href="#template">Template pesan</a><a href="#setelan">Setelan &amp; data</a></nav>
 
-<style>
-.readout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:end}
-.big{font-size:clamp(56px,11vw,120px);font-weight:600;line-height:.9;letter-spacing:-.03em}
-.big small{font-size:.4em;color:var(--mute);font-weight:500;letter-spacing:0}
-.verdict{font-size:clamp(20px,2.4vw,28px);font-weight:600;margin-top:10px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-.stat b{display:block;font-size:28px;font-weight:600}
-.scale{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px 12px}
-.ticks{display:flex;gap:3px;align-items:flex-end;height:86px}
-.tk{flex:1;border-radius:3px 3px 0 0;background:var(--line);position:relative;min-width:3px}
-.tk.met{background:var(--ink)}.tk.part{background:linear-gradient(var(--line) 50%,var(--ink) 50%)}.tk.miss{background:var(--bad);opacity:.55}.tk.fut{background:transparent;border:1px dashed var(--line);border-bottom:0}.tk.off{opacity:.25}
-.tk.now{background:var(--acc)!important;opacity:1}
-.tk.now::after{content:"";position:absolute;left:50%;top:-12px;width:2px;height:calc(100% + 24px);background:var(--acc);transform:translateX(-50%)}
-.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:10px;gap:8px;flex-wrap:wrap}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-.quick{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:18px}
-.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-.panel h3{font-size:17px;margin-bottom:10px}
-.act{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
-.act:first-of-type{border-top:0}.act .t{flex:1}.act .t b{font-weight:600}
-.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
-.tag.hot{background:var(--acc);color:#fff;border-color:var(--acc)}.tag.ok{color:var(--ok);border-color:currentColor}.tag.bad{color:var(--bad);border-color:currentColor}
-@media(max-width:820px){.readout,.cols{grid-template-columns:minmax(0,1fr)}.quick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.quick .btn{grid-column:1/-1}}
-</style>
 <main>
 <section class="band view" id="v-hari-ini"><div class="wrap">
   <div class="readout">
@@ -104,17 +57,6 @@ nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
   </div>
 </div></section>
 
-<style>
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:16px 0}
-.bar>*{flex:1 1 160px}.bar .btn{flex:0 0 auto}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:13px;color:var(--mute);font-weight:500;white-space:nowrap}
-tbody tr{cursor:pointer}tbody tr:hover{background:color-mix(in srgb,var(--acc) 6%,transparent)}
-td.r{text-align:right}.sc{display:inline-block;min-width:40px;text-align:center;font-weight:600;border-radius:6px;padding:2px 6px;background:var(--bg)}
-.sc.hi{background:var(--acc);color:#fff}
-.empty{padding:28px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--mute)}
-</style>
 <section class="band view" id="v-tracker" hidden><div class="wrap">
   <h2 style="font-size:clamp(28px,4vw,40px)">Tracker lamaran</h2>
   <div class="bar">
@@ -127,19 +69,6 @@ td.r{text-align:right}.sc{display:inline-block;min-width:40px;text-align:center;
   <div class="scroll" id="tbl"></div>
 </div></section>
 
-<style>
-.jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;margin-top:12px}
-.job{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:6px;align-content:start}
-.job h4{margin:0;font-size:17px;font-weight:600}.job .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}
-.boards{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.boards a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--ink);font-weight:500}
-.note{border-left:3px solid var(--acc);padding:8px 12px;background:var(--card);border-radius:0 10px 10px 0;font-size:14px}
-h3.sec{font-size:20px;margin-top:30px}
-.logo{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;color:#fff;font:600 12px/1 Geist,system-ui,sans-serif;flex:none;letter-spacing:-.02em}
-.via{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:4px}
-.via b{font-size:15px}.via div span{font-size:13px;color:var(--mute)}
-.boards a{gap:10px}.boards a .logo{width:26px;height:26px;font-size:11px}
-</style>
 <section class="band view" id="v-lowongan" hidden><div class="wrap">
   <h2 style="font-size:clamp(28px,4vw,40px)">Lowongan &amp; sumber</h2>
   <p class="note">Bukan feed live. Daftar ini dikurasi Claude dari pencarian web tanggal <b>7 Des 2026</b>; status tiap lowongan bisa berubah. Buka link-nya, cek masih buka atau nggak, baru masukkan ke tracker. Untuk lowongan baru tiap hari, pakai tombol pencarian di bawah.</p>
@@ -152,22 +81,12 @@ h3.sec{font-size:20px;margin-top:30px}
   <div class="boards" id="targets"></div>
 </div></section>
 
-<style>
-.tpls{display:grid;gap:14px;margin-top:16px}
-.tpl{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-.tpl pre{white-space:pre-wrap;font:15px/1.6 Geist,system-ui,sans-serif;margin:10px 0 0;background:var(--bg);padding:12px;border-radius:10px}
-.tpl .hd{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
-</style>
 <section class="band view" id="v-template" hidden><div class="wrap">
   <h2 style="font-size:clamp(28px,4vw,40px)">Template pesan</h2>
   <p class="mute">Isi bagian dalam [kurung] sebelum kirim. Semua template ditulis jujur: FMVA "sedang ditempuh", tanpa klaim pengalaman Finance yang belum ada.</p>
   <div class="tpls" id="tpls"></div>
 </div></section>
 
-<style>
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}}
-</style>
 <section class="band view" id="v-setelan" hidden><div class="wrap">
   <h2 style="font-size:clamp(28px,4vw,40px)">Setelan &amp; data</h2>
   <div class="cols">
@@ -184,26 +103,15 @@ h3.sec{font-size:20px;margin-top:30px}
     </div>
   </div>
   <div class="panel" style="margin-top:16px"><h3>Ekspor / impor</h3>
-    <p class="small mute" style="margin-top:0">Data tersimpan di akun Claude kamu (privat, hanya kamu) dan cadangan di browser ini. Ekspor rutin seminggu sekali biar aman.</p>
+    <p class="small mute" style="margin-top:0">Data tersimpan di database Supabase milikmu (privat lewat Row Level Security) dan cadangan di browser ini. Ekspor rutin seminggu sekali biar aman.</p>
     <div class="bar" style="margin:0"><button class="btn" id="exC" type="button">Unduh CSV (Excel)</button><button class="btn" id="exJ" type="button">Unduh cadangan JSON</button><button class="btn" id="cpJ" type="button">Salin JSON</button></div>
     <label style="margin-top:12px">Impor cadangan JSON (tempel di sini)<textarea id="imT" placeholder='{"apps":[…]}'></textarea></label>
     <div class="bar" style="margin-bottom:0"><button class="btn" id="imB" type="button">Impor &amp; ganti data</button><span class="small mute" id="imMsg"></span></div>
   </div>
 </div></section>
 </main>
+</div>
 
-<style>
-.ov{position:fixed;inset:0;background:rgb(0 0 0/.45);display:flex;justify-content:flex-end;z-index:20}
-.ov[hidden]{display:none}
-.drawer{width:min(640px,100%);height:100%;overflow-y:auto;background:var(--bg);padding:20px max(3vw,16px) 40px;border-left:1px solid var(--line)}
-.drawer h3{font-size:22px}.drawer .grid2{margin-top:12px}
-.full{grid-column:1/-1}
-.rate{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center;font-size:14px}
-.stbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-.stbtns button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:90vw}
-.toast[hidden]{display:none}
-</style>
 <div class="ov" id="ov" hidden><div class="drawer" role="dialog" aria-modal="true" aria-labelledby="dT">
   <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h3 id="dT">Detail lamaran</h3><button class="btn sm" id="dX" type="button">Tutup</button></div>
   <div class="stbtns" id="dSt"></div>
@@ -215,253 +123,6 @@ h3.sec{font-size:20px;margin-top:30px}
 </div></div>
 <div class="toast" id="toast" hidden></div>
 
-<script>
-{
-const $=s=>document.querySelector(s);
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pad=n=>String(n).padStart(2,'0');
-const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
-const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
-const today=()=>ymd(new Date());
-const fmt=s=>s?pd(s).toLocaleDateString('id-ID',{day:'numeric',month:'short'}):'';
-const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'';
-const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
-
-const CATS={direct:'Finance langsung',adjacent:'Dekat Finance (analitis)',general:'Business/strategy analyst',backup:'Non-Finance (cadangan)'};
-const CATW={direct:35,adjacent:26,general:17,backup:5};
-const ST=[['incaran','Incaran'],['dilamar','Dilamar'],['tes','Tes/assessment'],['interview','Interview'],['offer','Offer'],['diterima','Diterima'],['ditolak','Ditolak'],['mundur','Mundur/ghosted']];
-const STL=Object.fromEntries(ST);const ACTIVE=['dilamar','tes','interview'];
-const RATES=[['analytical','Isi kerja analitis beneran',20],['learning','Potensi belajar',15],['timing','Bisa mulai Januari',15],['access','Peluang lolos / cocok profil',10],['brand','Brand / eksposur industri',5]];
-const UNK=[['lokasi','Area magang','Jakarta + Tangerang/BSD + remote'],['durasi','Komitmen durasi','3–6 bulan'],['nonfin','Mau role non-Finance yang analitis?','Ya, kalau analitis'],['fmva','Progres FMVA','belum diisi'],['uob','Status tawaran UOB','perlu konfirmasi'],['cv','Versi CV terakhir','CV v1']];
-const K='magang-raynald-v1';
-
-const blank=()=>({v:1,updatedAt:0,settings:{target:2,fu:7,start:'2026-12-07',weekends:true,unk:{}},apps:[]});
-let state=blank(),hadLocal=false;
-try{const l=JSON.parse(localStorage.getItem(K)||'null');if(l&&Array.isArray(l.apps)){state=norm(l);hadLocal=true}}catch(e){}
-function norm(d){const b=blank();const s=Object.assign(b.settings,d.settings||{});s.unk=Object.assign({},(d.settings||{}).unk||{});return{v:1,updatedAt:d.updatedAt||0,settings:s,apps:(d.apps||[]).map(a=>Object.assign({r:{}},a))}}
-
-function score(a){const r=a.r||{};let s=CATW[a.cat]||0;for(const[k,,w]of RATES)s+=((+r[k]||3)/5)*w;return Math.round(s)}
-const countOn=d=>state.apps.filter(a=>a.applied===d&&a.status!=='incaran').length;
-const counts=d=>!state.settings.weekends&&[0,6].includes(pd(d).getDay());
-function streak(){const T=state.settings.target,t=today();let n=0,d=countOn(t)>=T?t:addD(t,-1);
-  while(d>=state.settings.start){if(counts(d)){d=addD(d,-1);continue}if(countOn(d)>=T){n++;d=addD(d,-1)}else break}return n}
-const got=()=>state.apps.some(a=>a.status==='diterima');
-
-/* ---------- sync ---------- */
-let docRef=null,cloud='wait',saving=false,again=false,tmr;
-const setSync=t=>{$('#sync').textContent=t};
-function persist(){state.updatedAt=Date.now();try{localStorage.setItem(K,JSON.stringify(state))}catch(e){}
-  clearTimeout(tmr);tmr=setTimeout(flush,700);setSync(docRef?'Menyimpan…':'Tersimpan di browser ini');render()}
-async function flush(){if(!docRef)return;if(saving){again=true;return}saving=true;
-  try{await docRef.set(JSON.parse(JSON.stringify(state)));setSync('Tersimpan di akunmu ✓')}
-  catch(e){setSync(e&&e.code==='quota_exceeded'?'Penyimpanan cloud penuh — ekspor & hapus data lama':'Gagal simpan ke cloud — aman di browser ini')}
-  saving=false;if(again){again=false;flush()}}
-(async()=>{const to=setTimeout(()=>setSync('Cloud belum terjangkau — pakai data browser'),10000);
-  let db=null;try{if(window.claude&&claude.use)db=await claude.use('db')}catch(e){}
-  if(!db){clearTimeout(to);setSync('Tersimpan di browser ini saja');return}
-  docRef=db.doc('tracker/main');
-  try{const s=await docRef.get();clearTimeout(to);
-    if(s.exists){const d=s.data();if(!hadLocal||(d.updatedAt||0)>=(state.updatedAt||0)){state=norm(JSON.parse(JSON.stringify(d)));try{localStorage.setItem(K,JSON.stringify(state))}catch(e){}render()}else flush()}
-    else if(hadLocal)flush();
-    setSync('Tersimpan di akunmu ✓')}
-  catch(e){clearTimeout(to);docRef=null;setSync('Cloud tidak tersedia — tersimpan di browser ini')}})();
-
-/* ---------- toast ---------- */
-let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
-
-/* ---------- hari ini ---------- */
-function renderToday(){const S=state.settings,t=today(),n=countOn(t),T=S.target;
-  $('#todayLbl').textContent=pd(t).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · lamaran hari ini';
-  $('#todayCount').innerHTML=`${n}<small> / ${T}</small>`;
-  const v=$('#verdict');
-  if(got())v.textContent='Alhamdulillah, ada yang Diterima. Misi selesai 🎉';
-  else if(counts(t))v.textContent='Hari libur di aturanmu. Boleh tetap apply.';
-  else if(n>=T)v.textContent='Target hari ini beres. Mantap, lanjut besok.';
-  else v.innerHTML=`Kurang <span style="color:var(--acc2)">${T-n} lamaran</span> lagi hari ini.`;
-  $('#sStreak').textContent=streak();
-  const ap=state.apps.filter(a=>a.applied&&a.status!=='incaran');$('#sTotal').textContent=ap.length;
-  const wk=addD(t,-6);$('#sWeek').textContent='7 hari terakhir: '+ap.filter(a=>a.applied>=wk).length;
-  $('#sDays').textContent=Math.max(0,Math.round((pd('2027-01-01')-pd(t))/864e5));
-  $('#ruleN').textContent=T;$('#ruleF').textContent=S.fu;
-  // ticks
-  const end=t>'2027-01-31'?addD(t,10):'2027-01-31';let d=S.start,h='',max=1;const days=[];
-  while(d<=end){days.push(d);if(d<=t)max=Math.max(max,countOn(d));d=addD(d,1)}
-  const cap=Math.max(T,max);
-  for(const x of days){const c=countOn(x);let cl='tk',ht=100;
-    if(x>t){cl+=' fut';ht=30}else{if(c>=T)cl+=' met';else if(c>0)cl+=' part';else if(x<t)cl+=' miss';ht=Math.max(18,Math.round(c/cap*100))}
-    if(counts(x))cl+=' off';if(x===t){cl+=' now';ht=Math.max(ht,40)}
-    h+=`<div class="${cl}" style="height:${ht}%" title="${fmt(x)}: ${c} lamaran"></div>`}
-  $('#ticks').innerHTML=h;
-  $('#axis').innerHTML=`<span>${fmt(S.start)}</span><span style="color:var(--acc2)">Hari ini · ${fmt(t)}</span><span>1 Jan: target mulai magang</span><span>${fmt(end)}</span>`;
-  // next actions
-  const acts=[];const t3=addD(t,3);
-  for(const a of state.apps){
-    if(ACTIVE.includes(a.status)&&a.followUp&&a.followUp<=t)acts.push([0,a,`Follow-up ${a.followUp<t?'telat sejak '+fmt(a.followUp):'hari ini'}`,'bad']);
-    if(a.status==='incaran'&&a.deadline&&a.deadline>=t&&a.deadline<=t3)acts.push([1,a,`Deadline ${fmt(a.deadline)} — lamar sekarang`,'hot']);
-    if(a.status==='interview'||a.status==='offer')acts.push([2,a,a.next||(a.status==='offer'?'Putuskan offer':'Siapkan interview'),'ok']);
-    if(a.status==='incaran'&&a.deadline&&a.deadline<t)acts.push([5,a,'Deadline lewat — cek masih buka atau tandai Mundur','']);}
-  const inc=state.apps.filter(a=>a.status==='incaran'&&!(a.deadline&&a.deadline<t)).sort((x,y)=>score(y)-score(x)).slice(0,3);
-  for(const a of inc)if(!acts.some(z=>z[1]===a))acts.push([3,a,a.next||'Skor tertinggi di incaran — lamar ini','']);
-  acts.sort((x,y)=>x[0]-y[0]);
-  $('#next').innerHTML=acts.length?acts.slice(0,7).map(([,a,m,c])=>`<div class="act"><div class="t"><b>${esc(a.company)}</b> · ${esc(a.role)}<br><span class="small">${c?`<span class="tag ${c}">${esc(m)}</span>`:esc(m)}</span></div><button class="btn sm" data-open="${esc(a.id)}" type="button">Buka</button></div>`).join('')
-    :`<p class="mute" style="margin:0">Belum ada aksi. Buka tab <a href="#lowongan">Lowongan</a>, pilih 2 yang cocok, lalu catat di sini.</p>`;
-  const pc=ST.map(([k,l])=>[l,state.apps.filter(a=>a.status===k).length]);const pm=Math.max(1,...pc.map(x=>x[1]));
-  $('#pipe').innerHTML=pc.map(([l,c])=>`<div style="display:grid;grid-template-columns:8.5em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:14px;margin:5px 0"><span>${l}</span><span style="height:10px;border-radius:5px;background:var(--bg)"><span style="display:block;height:100%;width:${c/pm*100}%;background:${c?'var(--ink)':'transparent'};border-radius:5px"></span></span><span class="num" style="text-align:right">${c}</span></div>`).join('')}
-
-/* ---------- tracker ---------- */
-function renderTable(){const q=$('#fQ').value.toLowerCase(),fs=$('#fS').value,fk=$('#fK').value,o=$('#fO').value,t=today();
-  let L=state.apps.filter(a=>(!fs||a.status===fs)&&(!fk||a.cat===fk)&&(!q||[a.company,a.role,a.division,a.notes,a.next,a.location].join(' ').toLowerCase().includes(q)));
-  const z=v=>v||'9999';
-  L.sort(o==='fu'?(a,b)=>z(a.followUp).localeCompare(z(b.followUp)):o==='dl'?(a,b)=>z(a.deadline).localeCompare(z(b.deadline)):o==='new'?(a,b)=>(b.createdAt||0)-(a.createdAt||0):(a,b)=>score(b)-score(a));
-  if(!state.apps.length){$('#tbl').innerHTML=`<div class="empty">Tracker masih kosong. Catat lamaran pertama di tab <a href="#hari-ini">Hari ini</a> atau tekan + Tambah.</div>`;return}
-  $('#tbl').innerHTML=`<table class="stack"><thead><tr><th>Perusahaan</th><th>Posisi</th><th>Kategori</th><th>Status</th><th>Dilamar</th><th>Follow-up</th><th>Langkah berikut</th><th style="text-align:right">Skor</th></tr></thead><tbody>${L.map(a=>{const s=score(a);const late=ACTIVE.includes(a.status)&&a.followUp&&a.followUp<=t;
-    return `<tr data-open="${esc(a.id)}" tabindex="0"><td><b>${esc(a.company)}</b>${a.division?`<br><span class="small mute">${esc(a.division)}</span>`:''}</td><td>${esc(a.role)}</td><td class="small">${esc(CATS[a.cat]||'')}</td><td><span class="tag ${a.status==='diterima'?'ok':a.status==='ditolak'?'bad':''}">${esc(STL[a.status]||a.status)}</span></td><td class="num">${esc(fmt(a.applied))}</td><td class="num">${a.followUp&&ACTIVE.includes(a.status)?`<span class="${late?'tag bad':''}">${esc(fmt(a.followUp))}</span>`:''}</td><td class="small">${esc(a.next||'')}</td><td class="r"><span class="sc ${s>=75?'hi':''}">${s}</span></td></tr>`}).join('')}</tbody></table>${L.length?'':'<div class="empty">Tidak ada yang cocok dengan filter.</div>'}`}
-
-/* ---------- drawer ---------- */
-const FIELDS=[['company','Perusahaan','text',1],['role','Posisi / job title','text',1],['division','Divisi / fungsi'],['cat','Kategori','cat'],['location','Lokasi'],['arrangement','Sistem kerja','sel:WFO,Hybrid,Remote,Belum tahu'],['url','Link lowongan (https)','url',0,1],['source','Sumber (LinkedIn, Kalibrr, referral…)'],['found','Tanggal ketemu','date'],['deadline','Deadline lamaran','date'],['start','Perkiraan mulai','date'],['duration','Durasi'],['applied','Tanggal melamar','date'],['followUp','Tanggal follow-up','date'],['contact','Kontak / recruiter'],['cvVersion','Versi CV dipakai'],['skills','Skill yang diminta','area'],['interviews','Jadwal & catatan interview','area'],['next','Langkah berikutnya','text',0,1],['notes','Catatan (cover letter, kesan, gaji…)','area']];
-let cur=null;
-function openD(id){const a=id?state.apps.find(x=>x.id===id):null;if(id&&!a)return;
-  cur=a?JSON.parse(JSON.stringify(a)):{id:uid(),status:'incaran',cat:'direct',found:today(),r:{},createdAt:Date.now()};cur._new=!a;
-  $('#dT').textContent=a?a.company:'Tambah lowongan';
-  $('#dSt').innerHTML=ST.map(([k,l])=>`<button type="button" class="btn sm" data-st="${k}" aria-pressed="${cur.status===k}">${l}</button>`).join('');
-  $('#dF').innerHTML=FIELDS.map(([k,l,ty='text',req,full])=>{const v=esc(cur[k]||'');const f=full||ty==='area'?' full':'';
-    let inp=ty==='area'?`<textarea name="${k}">${v}</textarea>`:ty==='cat'?`<select name="${k}">${Object.entries(CATS).map(([c,n])=>`<option value="${c}" ${cur.cat===c?'selected':''}>${n}</option>`).join('')}</select>`:ty.startsWith('sel:')?`<select name="${k}"><option value=""></option>${ty.slice(4).split(',').map(o=>`<option ${cur[k]===o?'selected':''}>${o}</option>`).join('')}</select>`:`<input name="${k}" type="${ty}" value="${v}" ${req?'required':''}>`;
-    return `<label class="${f.trim()}">${l}${inp}</label>`}).join('')+(safeUrl(cur.url)?`<a class="full" href="${esc(cur.url)}" target="_blank" rel="noopener">Buka lowongan ↗</a>`:'');
-  $('#dR').innerHTML=RATES.map(([k,l])=>`<div class="rate"><span>${l}</span><select data-r="${k}">${[1,2,3,4,5].map(n=>`<option ${((cur.r||{})[k]||3)==n?'selected':''}>${n}</option>`).join('')}</select></div>`).join('');
-  $('#dD').hidden=cur._new;upSc();$('#ov').hidden=false;setTimeout(()=>$('#dF [name=company]').focus(),30)}
-function readD(){for(const el of $('#dF').elements)if(el.name)cur[el.name]=el.value.trim();cur.r=cur.r||{};for(const s of document.querySelectorAll('[data-r]'))cur.r[s.dataset.r]=+s.value}
-function upSc(){readD();$('#dSc').textContent=score(cur)}
-function setStatus(a,k){const was=a.status;a.status=k;if(['dilamar','tes','interview'].includes(k)&&!a.applied)a.applied=today();
-  if(k==='dilamar'&&was!=='dilamar'&&!a.followUp)a.followUp=addD(a.applied||today(),state.settings.fu)}
-function closeD(){$('#ov').hidden=true;cur=null}
-$('#dX').onclick=closeD;$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeD()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeD()});
-$('#dF').addEventListener('input',upSc);$('#dR').addEventListener('change',upSc);
-$('#dSt').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;readD();setStatus(cur,b.dataset.st);openRefresh()});
-function openRefresh(){const keep=cur;const ex=state.apps.find(x=>x.id===keep.id);const nw=keep._new;
-  $('#dSt').querySelectorAll('[data-st]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st===keep.status));
-  for(const el of $('#dF').elements)if(el.name&&keep[el.name]!==undefined)el.value=keep[el.name];upSc();void ex;void nw}
-$('#dS').onclick=()=>{readD();if(!cur.company||!cur.role){toast('Isi perusahaan & posisi dulu');return}
-  if(cur.url&&!safeUrl(cur.url)){toast('Link harus diawali https://');return}
-  const isNew=cur._new;delete cur._new;cur.updatedAt=Date.now();
-  if(isNew)state.apps.push(cur);else state.apps[state.apps.findIndex(x=>x.id===cur.id)]=cur;
-  closeD();persist();toast(isNew?'Ditambahkan ke tracker':'Tersimpan')};
-let delArm=0;$('#dD').onclick=()=>{if(Date.now()-delArm>3000){delArm=Date.now();$('#dD').textContent='Yakin? Klik lagi';setTimeout(()=>$('#dD').textContent='Hapus',3000);return}
-  state.apps=state.apps.filter(x=>x.id!==cur.id);closeD();persist();toast('Dihapus')};
-document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o)openD(o.dataset.open)});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-open]'))openD(e.target.dataset.open)});
-$('#addBtn').onclick=()=>openD(null);
-
-/* ---------- quick add ---------- */
-$('#qK').innerHTML=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-$('#quick').addEventListener('submit',e=>{e.preventDefault();const u=$('#qU').value.trim();if(u&&!safeUrl(u)){toast('Link harus diawali https://');return}
-  const a={id:uid(),company:$('#qC').value.trim(),role:$('#qR').value.trim(),cat:$('#qK').value,url:u,found:today(),status:'incaran',r:{},createdAt:Date.now()};
-  try{a.source=u?new URL(u).hostname.replace(/^www\./,''):''}catch(e){}
-  setStatus(a,'dilamar');state.apps.push(a);e.target.reset();persist();
-  const n=countOn(today());toast(n>=state.settings.target?`Target hari ini tercapai (${n}) 🔥`:`Tercatat. ${state.settings.target-n} lagi hari ini.`)});
-
-/* ---------- lowongan ---------- */
-const JOBS=[
- {c:'Surya Artha Nusantara Finance (SANF)',r:'SANFantastic Internship Program Batch VI',k:'adjacent',u:'https://www.kalibrr.com/id-ID/c/surya-artha-nusantara-finance/jobs/276231/sanfantastic-internship-program-batch-vi-2',s:'buka',dl:'2026-12-09',m:'Jakarta Selatan · 4 bulan · onsite',n:'Syaratnya pas: S1 min. semester 7, IPK ≥ 3,00, belum lulus sebelum Jan 2027. Divisi diumumkan via IG @joinsanf. DEADLINE 9 DES — lamar hari ini.'},
- {c:'Trimegah Sekuritas Indonesia',r:'Equity Research Intern (3–6 bulan)',k:'direct',u:'https://www.kalibrr.com/c/trimegah-securities/jobs/211499/equity-research-intern-3-6-months',s:'cek',m:'Jakarta Selatan · 3–6 bulan · full-time',n:'Role prioritas #1 kamu. Untuk mahasiswa tingkat akhir-1, butuh Excel. Halaman tidak menunjukkan tanggal — cek statusnya; kalau tutup, DM tim research/HR-nya di LinkedIn.'},
- {c:'Mekari',r:'Treasury Intern (Next Level Internship)',k:'direct',u:'https://mekari.hire.trakstar.com/jobs/fk0p5f4',s:'cek',m:'Jakarta · partially remote · 6 bulan',n:'Tombol Apply masih ada, tanpa deadline. Mahasiswa aktif boleh. Pekerjaannya monitoring cash flow & administrasi bank — treasury tapi cukup operasional.'},
- {c:'Amartha',r:'Corporate Finance Intern',k:'direct',u:'https://apply.workable.com/amartha/jobs/view/D022898412.md',s:'cek',m:'Jakarta Selatan · min. 6 bulan · WFO',n:'Isinya bagus (model keuangan, variance analysis, valuasi). Diposting Apr 2026 dan salah satu situs mirror bilang sudah dihapus — cek dulu sebelum effort.'},
- {c:'Amartha',r:'Credit Risk Intern',k:'direct',u:'https://apply.workable.com/amartha/jobs/view/4AECBDA6BE.md',s:'cek',m:'Jakarta Selatan · WFO',n:'Analisis portofolio pinjaman digital. Status belum pasti — cek halaman.'},
- {c:'Indico (Telkomsel Ekosistem Digital)',r:'Financial Planning & Analysis Intern',k:'direct',u:'https://apply.workable.com/indico/jobs/view/82672AE347.md',s:'cek',m:'Jakarta Selatan · onsite',n:'FP&A: laporan bulanan, budgeting, forecasting, presentasi manajemen. Diposting Jul 2026 — cek masih buka.'},
- {c:'FLIN Indonesia',r:'Credit Analyst Trainee (Internship)',k:'direct',u:'https://www.kalibrr.com/id-ID/c/pt-flin-consultancy-indonesia/jobs/269463/credit-analyst-trainee',s:'cek',m:'Mega Kuningan, Jakarta Selatan',n:'Credit assessment dasar + monitoring portofolio. Status belum terverifikasi.'},
- {c:'Danareksa',r:'Investment Risk Intern',k:'direct',u:'https://kalibrr.id/c/danareksa/jobs/251548/investment-risk-intern',s:'cek',m:'Jakarta Pusat',n:'Review laporan keuangan debitur untuk monitoring investasi. Status belum terverifikasi; Danareksa sering buka intern — pantau halaman perusahaannya.'},
- {c:'Syailendra Capital',r:'Investment Intern',k:'direct',u:'https://app.semesteria.com/jobs/c8a87efd-add5-4e96-b045-7d046efb6a34',s:'cek',m:'Jakarta · onsite',n:'Postingan sudah agak lama (±9 bulan). Lebih baik pakai sebagai target: cari kontak HR/analis Syailendra di LinkedIn.'},
- {c:'The Langham Jakarta',r:'Finance & Purchasing Intern (Jan–Jun 2027)',k:'backup',u:'https://kitalulus.com/lowongan/detail/finance-purchasing-mumj',s:'buka',m:'Jakarta Selatan · Jan–Jun 2027',n:'Jadwalnya pas Januari, tapi kemungkinan besar administratif (hotel finance). Cadangan saja.'},
- {c:'Bank Indonesia',r:'Program Magang (pelajar & mahasiswa)',k:'adjacent',u:'https://www.bi.go.id/id/karier/internship-program.aspx',s:'program',m:'Jakarta · siklus per kuartal',n:'Bukan lowongan spesifik. BI buka magang bergelombang; pantau juga IG @bank_indonesia_jakarta untuk batch berikutnya.'},
- {c:'UOB Indonesia',r:'Eksplor divisi Finance (bukan Marketing)',k:'direct',u:'https://www.linkedin.com/jobs/search/?keywords=UOB%20intern&location=Indonesia',s:'program',m:'Jalur internal',n:'Bukan lowongan publik — pakai template "UOB" di tab Template untuk tanya kemungkinan Corporate Banking / Treasury / Risk / FP&A.'}];
-const SL={buka:['tag ok','Terlihat buka (7 Des)'],cek:['tag','Status perlu dicek'],program:['tag','Program / jalur']};
-const BOARDS=[['LinkedIn · finance intern','https://www.linkedin.com/jobs/search/?keywords=finance%20intern&location=Jakarta%2C%20Indonesia&f_TPR=r604800'],['LinkedIn · equity research intern','https://www.linkedin.com/jobs/search/?keywords=equity%20research%20intern&location=Indonesia'],['LinkedIn · analyst intern','https://www.linkedin.com/jobs/search/?keywords=analyst%20intern&location=Jakarta%2C%20Indonesia&f_TPR=r604800'],['JobStreet · finance intern','https://id.jobstreet.com/finance-intern-jobs/in-Jakarta-Raya'],['Indeed · finance intern','https://id.indeed.com/jobs?q=finance+intern&l=Jakarta'],['Glints · finance intern','https://glints.com/id/opportunities/jobs/explore?keyword=finance%20intern&country=ID'],['Kalibrr','https://www.kalibrr.com/id-ID/job-board'],['Dealls','https://dealls.com/loker'],['Magenta BUMN','https://magenta.bumn.go.id'],['CFA Society Indonesia · career','https://www.cfasociety.org/indonesia/society-news-resources/career-center']];
-const TARGETS=['Mandiri Sekuritas','BRI Danareksa Sekuritas','BNI Sekuritas','Trimegah Sekuritas','Mirae Asset Sekuritas','OCBC Sekuritas','Samuel Sekuritas','Ciptadana Sekuritas','Sucor Sekuritas','Indo Premier Sekuritas','Manulife Investment Management','Schroders Indonesia','Bank Mandiri','BCA','BRI','UOB Indonesia','OCBC Indonesia','Danareksa','Mandiri Capital Indonesia','Bibit','Pluang','Ajaib'];
-const SITES=[['linkedin','LinkedIn','#0a66c2','Li'],['kalibrr','Kalibrr','#1f4fd1','K'],['workable','Workable','#00756a','W'],['trakstar','Mekari Careers','#4b4fd8','Mk'],['semesteria','Semesteria','#7b3fe4','S'],['kitalulus','KitaLulus','#1d8fd6','KL'],['bi.go.id','Bank Indonesia','#14407f','BI'],['jobstreet','JobStreet','#d6036f','JS'],['indeed','Indeed','#2557a7','In'],['glints','Glints','#e8572a','G'],['dealls','Dealls','#5a46d6','D'],['magenta','Magenta BUMN','#b0124f','MB'],['cfasociety','CFA Society Indonesia','#24345e','CFA']];
-function site(u){let h='';try{h=new URL(u).hostname.replace(/^www\./,'')}catch(e){}const m=SITES.find(s=>h.includes(s[0]));return m?{n:m[1],c:m[2],m:m[3],h}:{n:h||'Situs',c:'#55575d',m:(h[0]||'?').toUpperCase(),h}}
-const logo=s=>`<span class="logo" style="background:${s.c}" aria-hidden="true">${esc(s.m)}</span>`;
-function renderJobs(){const have=new Set(state.apps.map(a=>a.url));
-  $('#jobs').innerHTML=JOBS.map((j,i)=>{const[cl,lb]=SL[j.s];const urg=j.dl&&j.dl>=today();const st=site(j.u);return `<article class="job"><div class="via">${logo(st)}<div><b>${esc(st.n)}</b><br><span>${esc(st.h)}</span></div></div><div class="row"><span class="${cl}">${lb}</span>${urg?`<span class="tag hot">Deadline ${fmt(j.dl)}</span>`:''}<span class="tag">${CATS[j.k]}</span></div><h4>${esc(j.r)}</h4><div><b>${esc(j.c)}</b> · <span class="small mute">${esc(j.m)}</span></div><p class="small" style="margin:4px 0">${esc(j.n)}</p><div class="row"><a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)" href="${esc(j.u)}" target="_blank" rel="noopener">Buka ↗</a>${have.has(j.u)?'<span class="tag ok">Sudah di tracker</span>':`<button class="btn sm pri" data-job="${i}" type="button">+ Ke tracker</button>`}</div></article>`}).join('');
-  $('#boards').innerHTML=BOARDS.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${logo(site(u))}${esc(n)} ↗</a>`).join('');
-  const li=logo(site('https://www.linkedin.com'));
-  $('#targets').innerHTML=TARGETS.map(n=>`<a href="https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(n+' intern')}&location=Indonesia" target="_blank" rel="noopener">${li}${esc(n)}</a>`).join('')}
-$('#jobs').addEventListener('click',e=>{const b=e.target.closest('[data-job]');if(!b)return;const j=JOBS[+b.dataset.job];
-  state.apps.push({id:uid(),company:j.c,role:j.r,cat:j.k,url:j.u,source:'Kurasi Claude 7 Des 2026',location:j.m,deadline:j.dl||'',found:today(),status:'incaran',next:j.s==='buka'?'Lamar':'Cek masih buka, lalu lamar',notes:j.n,r:{},createdAt:Date.now()});persist();toast('Masuk tracker sebagai Incaran')});
-
-/* ---------- templates ---------- */
-const TPL=[
-['Connect LinkedIn ke recruiter (≤300 karakter)',`Halo Kak [Nama], saya Raynald, mahasiswa Manajemen konsentrasi Keuangan FEB UI (semester 7). Saya tertarik dengan posisi [Posisi] di [Perusahaan] dan bisa mulai Januari 2027. Boleh saya kirim CV atau bertanya sedikit soal prosesnya? Terima kasih, Kak!`],
-['Email lamaran singkat',`Subjek: Lamaran [Posisi] – Muchamad Raynald Ghazali (FEB UI)
-
-Yth. Tim Rekrutmen [Perusahaan],
-
-Saya Muchamad Raynald Ghazali, mahasiswa S1 Manajemen konsentrasi Keuangan, FEB Universitas Indonesia (angkatan 2023, semester 7). Saya ingin melamar posisi [Posisi] dan dapat mulai Januari 2027 selama [durasi].
-
-Minat saya ada di analisis keuangan dan pasar modal. Di perkuliahan saya mengerjakan proyek CAPM (return saham, beta, alpha, risk-free rate) dan mempelajari analisis volatilitas dengan model ARCH/GARCH/EGARCH. Saat ini saya juga sedang menempuh program FMVA (Financial Modeling & Valuation Analyst). Di luar akademik, pengalaman saya di Abang None Jakarta dan kegiatan organisasi melatih komunikasi, presentasi, dan koordinasi dengan banyak pihak.
-
-CV saya lampirkan. Terima kasih atas waktu dan pertimbangannya.
-
-Hormat saya,
-Muchamad Raynald Ghazali
-[No. HP] · [Email] · [LinkedIn]`],
-['Follow-up (±7 hari setelah melamar)',`Halo Kak [Nama] / Tim Rekrutmen [Perusahaan],
-
-Saya Raynald, pada [tanggal] saya melamar posisi [Posisi]. Saya ingin menanyakan apakah ada perkembangan untuk proses seleksinya. Saya masih sangat tertarik dan siap mulai Januari 2027.
-
-Terima kasih, Kak.
-Raynald`],
-['UOB — tanya peluang divisi Finance',`Halo [Pak/Bu/Kak Nama],
-
-Terima kasih banyak atas kesempatan magang di divisi Marketing UOB Indonesia yang sempat dibicarakan dengan saya. Saya sangat menghargainya.
-
-Boleh saya konfirmasi dulu status kesempatan tersebut (apakah masih terbuka, durasi, dan perkiraan tanggal mulai)? Selain itu, karena minat jangka panjang saya di bidang Finance, saya ingin bertanya apakah ada kemungkinan penempatan di fungsi seperti Corporate Banking, Treasury, Risk Management, Credit Analysis, Finance/FP&A, atau Wealth Management.
-
-Kalau penempatan tersebut tidak memungkinkan, saya tetap terbuka untuk mendiskusikan kesempatan yang ada. Terima kasih atas waktunya.
-
-Salam,
-Raynald`],
-['Pesan ke analis / tim equity research (informational)',`Halo Kak [Nama], saya Raynald dari FEB UI (Manajemen, konsentrasi Keuangan). Saya tertarik berkarier di equity research dan sedang mencari magang mulai Januari 2027. [Opsional, hanya kalau sudah jadi: Saya baru menyusun riset singkat tentang [BBRI/BMRI/BBCA] — DCF sederhana + P/E dan P/BV.] Kalau Kakak berkenan, boleh saya tanya 10 menit soal bagaimana tim research [Perusahaan] merekrut intern? Terima kasih!`],
-['LinkedIn connect (English)',`Hi [Name], I'm Raynald, a Finance-concentration Management student at Universitas Indonesia. I'm looking for an analyst internship starting January 2027 and am very interested in [Company]'s [team]. Would you be open to a short chat or pointing me to the right person? Thank you!`]];
-function renderTpl(){$('#tpls').innerHTML=TPL.map(([h,b],i)=>`<div class="tpl"><div class="hd"><b>${esc(h)}</b><button class="btn sm" data-cp="${i}" type="button">Salin</button></div><pre>${esc(b)}</pre></div>`).join('')}
-async function copy(t){try{await navigator.clipboard.writeText(t);toast('Tersalin')}catch(e){toast('Gagal menyalin — blok teks lalu salin manual')}}
-$('#tpls').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(b)copy(TPL[+b.dataset.cp][1])});
-
-/* ---------- settings ---------- */
-function renderSet(){const S=state.settings;$('#stN').value=S.target;$('#stF').value=S.fu;$('#stD').value=S.start;$('#stW').value=S.weekends?'1':'0';
-  $('#unk').innerHTML=UNK.map(([k,l,ph])=>`<label>${l}<input data-u="${k}" value="${esc(S.unk[k]||'')}" placeholder="${esc(ph)}"></label>`).join('')}
-const setS=(k,v)=>{state.settings[k]=v;persist()};
-$('#stN').onchange=e=>setS('target',Math.max(1,Math.min(20,+e.target.value||1)));
-$('#stF').onchange=e=>setS('fu',Math.max(1,Math.min(30,+e.target.value||7)));
-$('#stD').onchange=e=>{if(e.target.value)setS('start',e.target.value)};
-$('#stW').onchange=e=>setS('weekends',e.target.value==='1');
-$('#unk').addEventListener('change',e=>{const k=e.target.dataset.u;if(k){state.settings.unk[k]=e.target.value.trim();persist()}});
-const COLS=['company','role','division','cat','status','location','arrangement','url','source','found','deadline','start','duration','applied','followUp','contact','cvVersion','skills','interviews','next','notes'];
-function csv(){const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;return '﻿'+[COLS.concat('score').join(','),...state.apps.map(a=>COLS.map(c=>q(c==='cat'?CATS[a.cat]:c==='status'?STL[a.status]:a[c])).concat(score(a)).join(','))].join('\n')}
-let dl=null;(async()=>{try{if(window.claude&&claude.use)dl=await claude.use('downloads')}catch(e){}})();
-async function save(name,data){if(dl){try{await dl.save({filename:name,data});return}catch(e){}}copy(data);toast('Unduhan tidak tersedia — isi disalin ke clipboard')}
-$('#exC').onclick=()=>save(`tracker-magang-${today()}.csv`,csv());
-$('#exJ').onclick=()=>save(`tracker-magang-${today()}.json`,JSON.stringify(state,null,1));
-$('#cpJ').onclick=()=>copy(JSON.stringify(state));
-let imArm=0;$('#imB').onclick=()=>{let d;try{d=JSON.parse($('#imT').value)}catch(e){$('#imMsg').textContent='JSON tidak valid.';return}
-  if(!d||!Array.isArray(d.apps)){$('#imMsg').textContent='Format tidak dikenali (butuh "apps").';return}
-  if(Date.now()-imArm>4000){imArm=Date.now();$('#imMsg').textContent=`Akan mengganti ${state.apps.length} data dengan ${d.apps.length}. Klik lagi untuk yakin.`;return}
-  state=norm(d);persist();$('#imT').value='';$('#imMsg').textContent='Impor berhasil.'};
-
-/* ---------- routing ---------- */
-const VIEWS=['hari-ini','tracker','lowongan','template','setelan'];
-function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'hari-ini';
-  for(const x of VIEWS)$('#v-'+x).hidden=x!==v;
-  document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
-addEventListener('hashchange',route);
-['#fQ','#fS','#fK','#fO'].forEach(s=>$(s).addEventListener('input',renderTable));
-$('#fS').innerHTML+=ST.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
-$('#fK').innerHTML+=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-
-function render(){renderToday();renderTable();renderJobs();if(document.activeElement?.closest?.('#v-setelan')==null)renderSet()}
-renderTpl();route();render();
-let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}},60000);
-}
-</script>
+<script type="module" src="/src/main.js"></script>
 </body>
 </html>
