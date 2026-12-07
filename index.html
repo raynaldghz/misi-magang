@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>Misi Magang Raynald</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,7 +12,7 @@
 </head>
 <body>
 
-<header class="top"><div class="brand"><span class="dot"></span>Misi Magang · Raynald</div><div class="acct"><span class="sync" id="sync">Memuat data…</span><button class="btn sm" id="logout" type="button" hidden>Keluar</button></div></header>
+<header class="top"><div class="brand"><span class="dot"></span>Misi Magang · Raynald</div><div class="acct"><button class="btn sm" id="theme" type="button">Otomatis</button><span class="sync" id="sync">Memuat data…</span><button class="btn sm" id="logout" type="button" hidden>Keluar</button></div></header>
 <section class="band login" id="login" hidden><div class="wrap">
   <div class="panel login-card">
     <h2 style="font-size:clamp(28px,4vw,40px)">Masuk dulu</h2>
@@ -64,7 +66,7 @@
     <label>Status<select id="fS"><option value="">Semua status</option></select></label>
     <label>Kategori<select id="fK"><option value="">Semua kategori</option></select></label>
     <label>Urutkan<select id="fO"><option value="score">Skor kecocokan</option><option value="fu">Follow-up terdekat</option><option value="dl">Deadline terdekat</option><option value="new">Terbaru</option></select></label>
-    <button class="btn pri" id="addBtn" type="button">+ Tambah</button>
+    <div class="vt" role="group" aria-label="Tampilan" data-for="tracker"><button type="button" data-lay="list" title="Tampilan list"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12M2 8h12M2 12.5h12"/></svg><span>List</span></button><button type="button" data-lay="grid" title="Tampilan grid"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Grid</span></button></div><button class="btn pri" id="addBtn" type="button">+ Tambah</button>
   </div>
   <div class="scroll" id="tbl"></div>
 </div></section>
@@ -72,7 +74,7 @@
 <section class="band view" id="v-lowongan" hidden><div class="wrap">
   <h2 style="font-size:clamp(28px,4vw,40px)">Lowongan &amp; sumber</h2>
   <p class="note">Diperbarui otomatis tiap pagi (±08.30 WIB) dari pencarian web — terakhir <b id="jUpd">–</b>. Bukan feed real-time; status tiap lowongan bisa berubah. Buka link-nya, cek masih buka atau nggak, baru masukkan ke tracker. Untuk cari sendiri, pakai tombol pencarian di bawah.</p>
-  <h3 class="sec">Pilihan hasil kurasi</h3>
+  <div class="sechd"><h3 class="sec">Pilihan hasil kurasi</h3><div class="vt" role="group" aria-label="Tampilan" data-for="jobs"><button type="button" data-lay="list" title="Tampilan list"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12M2 8h12M2 12.5h12"/></svg><span>List</span></button><button type="button" data-lay="grid" title="Tampilan grid"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Grid</span></button></div></div>
   <div class="jobs" id="jobs"></div>
   <h3 class="sec">Cari lowongan baru (buka tiap hari)</h3>
   <div class="boards" id="boards"></div>

@@ -128,6 +128,8 @@ function renderTable(){const q=$('#fQ').value.toLowerCase(),fs=$('#fS').value,fk
   const z=v=>v||'9999';
   L.sort(o==='fu'?(a,b)=>z(a.followUp).localeCompare(z(b.followUp)):o==='dl'?(a,b)=>z(a.deadline).localeCompare(z(b.deadline)):o==='new'?(a,b)=>(b.createdAt||0)-(a.createdAt||0):(a,b)=>score(b)-score(a));
   if(!state.apps.length){$('#tbl').innerHTML=`<div class="empty">Tracker masih kosong. Catat lamaran pertama di tab <a href="#hari-ini">Hari ini</a> atau tekan + Tambah.</div>`;return}
+  if(UI.tracker==='grid'){$('#tbl').innerHTML=L.length?`<div class="cards">${L.map(a=>{const s=score(a);const late=ACTIVE.includes(a.status)&&a.followUp&&a.followUp<=t;
+    return `<article class="card" data-open="${esc(a.id)}" tabindex="0"><div class="chd"><span class="tag ${a.status==='diterima'?'ok':a.status==='ditolak'?'bad':''}">${esc(STL[a.status]||a.status)}</span><span class="sc ${s>=75?'hi':''}" title="Skor kecocokan">${s}</span></div><h4>${esc(a.company)}</h4><div>${esc(a.role)}</div><div class="small mute">${esc(CATS[a.cat]||'')}${a.division?' · '+esc(a.division):''}</div><div class="small cmeta">${a.applied?`<span>Dilamar ${esc(fmt(a.applied))}</span>`:''}${a.followUp&&ACTIVE.includes(a.status)?`<span class="${late?'tag bad':''}">Follow-up ${esc(fmt(a.followUp))}</span>`:''}</div>${a.next?`<div class="small cnext">→ ${esc(a.next)}</div>`:''}</article>`}).join('')}</div>`:'<div class="empty">Tidak ada yang cocok dengan filter.</div>';return}
   $('#tbl').innerHTML=`<table class="stack"><thead><tr><th>Perusahaan</th><th>Posisi</th><th>Kategori</th><th>Status</th><th>Dilamar</th><th>Follow-up</th><th>Langkah berikut</th><th style="text-align:right">Skor</th></tr></thead><tbody>${L.map(a=>{const s=score(a);const late=ACTIVE.includes(a.status)&&a.followUp&&a.followUp<=t;
     return `<tr data-open="${esc(a.id)}" tabindex="0"><td><b>${esc(a.company)}</b>${a.division?`<br><span class="small mute">${esc(a.division)}</span>`:''}</td><td>${esc(a.role)}</td><td class="small">${esc(CATS[a.cat]||'')}</td><td><span class="tag ${a.status==='diterima'?'ok':a.status==='ditolak'?'bad':''}">${esc(STL[a.status]||a.status)}</span></td><td class="num">${esc(fmt(a.applied))}</td><td class="num">${a.followUp&&ACTIVE.includes(a.status)?`<span class="${late?'tag bad':''}">${esc(fmt(a.followUp))}</span>`:''}</td><td class="small">${esc(a.next||'')}</td><td class="r"><span class="sc ${s>=75?'hi':''}">${s}</span></td></tr>`}).join('')}</tbody></table>${L.length?'':'<div class="empty">Tidak ada yang cocok dengan filter.</div>'}`}
 
@@ -163,7 +165,7 @@ $('#dS').onclick=()=>{readD();if(!cur.company||!cur.role){toast('Isi perusahaan 
 let delArm=0;$('#dD').onclick=()=>{if(Date.now()-delArm>3000){delArm=Date.now();$('#dD').textContent='Yakin? Klik lagi';setTimeout(()=>$('#dD').textContent='Hapus',3000);return}
   state.apps=state.apps.filter(x=>x.id!==cur.id);closeD();persist();toast('Dihapus')};
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o)openD(o.dataset.open)});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-open]'))openD(e.target.dataset.open)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-open],.card[data-open]'))openD(e.target.dataset.open)});
 $('#addBtn').onclick=()=>openD(null);
 
 /* ---------- quick add ---------- */
@@ -183,7 +185,7 @@ const SITES=[['linkedin','LinkedIn','#0a66c2','Li'],['kalibrr','Kalibrr','#1f4fd
 function site(u){let h='';try{h=new URL(u).hostname.replace(/^www\./,'')}catch(e){}const m=SITES.find(s=>h.includes(s[0]));return m?{n:m[1],c:m[2],m:m[3],h}:{n:h||'Situs',c:'#55575d',m:(h[0]||'?').toUpperCase(),h}}
 const logo=s=>`<span class="logo" style="background:${s.c}" aria-hidden="true">${esc(s.m)}</span>`;
 function renderJobs(){if(JUPD)$('#jUpd').textContent=pd(JUPD).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});const have=new Set(state.apps.map(a=>a.url));
-  $('#jobs').innerHTML=JOBS.map((j,i)=>{const[cl,lb]=SL[j.s]||SL.cek;const urg=j.dl&&j.dl>=today();const st=site(j.u);return `<article class="job"><div class="via">${logo(st)}<div><b>${esc(st.n)}</b><br><span>${esc(st.h)}</span></div></div><div class="row"><span class="${cl}">${lb}</span>${urg?`<span class="tag hot">Deadline ${fmt(j.dl)}</span>`:''}<span class="tag">${CATS[j.k]}</span></div><h4>${esc(j.r)}</h4><div><b>${esc(j.c)}</b> · <span class="small mute">${esc(j.m)}</span></div><p class="small" style="margin:4px 0">${esc(j.n)}</p><div class="row"><a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)" href="${esc(j.u)}" target="_blank" rel="noopener">Buka ↗</a>${have.has(j.u)?'<span class="tag ok">Sudah di tracker</span>':`<button class="btn sm pri" data-job="${i}" type="button">+ Ke tracker</button>`}</div></article>`}).join('');
+  $('#jobs').innerHTML=JOBS.map((j,i)=>{const[cl,lb]=SL[j.s]||SL.cek;const urg=j.dl&&j.dl>=today();const st=site(j.u);return `<article class="job"><div class="via">${logo(st)}<div><b>${esc(st.n)}</b><br><span>${esc(st.h)}</span></div></div><div class="jmain"><div class="row"><span class="${cl}">${lb}</span>${urg?`<span class="tag hot">Deadline ${fmt(j.dl)}</span>`:''}<span class="tag">${CATS[j.k]}</span></div><h4>${esc(j.r)}</h4><div><b>${esc(j.c)}</b> · <span class="small mute">${esc(j.m)}</span></div><p class="small jn" style="margin:4px 0">${esc(j.n)}</p></div><div class="row jact"><a class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)" href="${esc(j.u)}" target="_blank" rel="noopener">Buka ↗</a>${have.has(j.u)?'<span class="tag ok">Sudah di tracker</span>':`<button class="btn sm pri" data-job="${i}" type="button">+ Ke tracker</button>`}</div></article>`}).join('');
   $('#boards').innerHTML=BOARDS.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${logo(site(u))}${esc(n)} ↗</a>`).join('');
   const li=logo(site('https://www.linkedin.com'));
   $('#targets').innerHTML=TARGETS.map(n=>`<a href="https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(n+' intern')}&location=Indonesia" target="_blank" rel="noopener">${li}${esc(n)}</a>`).join('')}
@@ -249,6 +251,22 @@ let imArm=0;$('#imB').onclick=()=>{let d;try{d=JSON.parse($('#imT').value)}catch
   if(!d||!Array.isArray(d.apps)){$('#imMsg').textContent='Format tidak dikenali (butuh "apps").';return}
   if(Date.now()-imArm>4000){imArm=Date.now();$('#imMsg').textContent=`Akan mengganti ${state.apps.length} data dengan ${d.apps.length}. Klik lagi untuk yakin.`;return}
   state=norm(d);persist();$('#imT').value='';$('#imMsg').textContent='Impor berhasil.'};
+
+/* ---------- tampilan: list/grid & tema ---------- */
+const UIK='magang-ui';let UI={jobs:'grid',tracker:'list'};
+try{Object.assign(UI,JSON.parse(localStorage.getItem(UIK)||'{}'))}catch(e){}
+function applyUI(){for(const g of document.querySelectorAll('.vt'))for(const b of g.querySelectorAll('[data-lay]'))b.setAttribute('aria-pressed',UI[g.dataset.for]===b.dataset.lay);
+  $('#jobs').classList.toggle('list',UI.jobs==='list')}
+document.addEventListener('click',e=>{const b=e.target.closest('.vt [data-lay]');if(!b)return;const k=b.closest('.vt').dataset.for;UI[k]=b.dataset.lay;
+  try{localStorage.setItem(UIK,JSON.stringify(UI))}catch(e){}applyUI();if(k==='tracker')renderTable()});
+const IC={auto:'<circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11A5.5 5.5 0 0 0 8 2.5z" fill="currentColor"/>',light:'<circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/>',dark:'<path d="M13.5 9.5A5.5 5.5 0 1 1 6.5 2.5a4.5 4.5 0 0 0 7 7z"/>'};
+const THEMES=[['auto','Otomatis'],['light','Terang'],['dark','Gelap']];
+function applyTheme(){const t=localStorage.getItem('theme')||'auto';const[k,l]=THEMES.find(x=>x[0]===t)||THEMES[0];
+  if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
+  $('#theme').innerHTML=`<svg viewBox="0 0 16 16" aria-hidden="true">${IC[k]}</svg>${l}`;$('#theme').title='Tema: '+l+' (klik untuk ganti)'}
+$('#theme').onclick=()=>{const t=localStorage.getItem('theme')||'auto';const n=THEMES[(THEMES.findIndex(x=>x[0]===t)+1)%THEMES.length][0];
+  try{localStorage.setItem('theme',n)}catch(e){}applyTheme()};
+applyTheme();applyUI();
 
 /* ---------- routing ---------- */
 const VIEWS=['hari-ini','tracker','lowongan','template','setelan'];
