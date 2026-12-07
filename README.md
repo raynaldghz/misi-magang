@@ -95,3 +95,25 @@ belum ada" — isi variabelnya lalu **Redeploy**.
 - Pindah dari versi artifact: di versi lama buka **Setelan & data → Salin JSON**, lalu di
   versi web tempel ke kolom **Impor cadangan JSON** dan klik impor.
 - Tombol **Keluar** menghapus cadangan lokal di browser itu (data di Supabase tetap ada).
+
+## Update lowongan harian
+
+Daftar di tab **Lowongan** dibaca dari `src/jobs.json` dan diperbarui otomatis tiap pagi
+(±08.30 WIB) oleh tugas terjadwal Claude: cari lowongan magang terbaru, perbarui file itu,
+lalu push ke `main` — Vercel otomatis deploy ulang.
+
+Format tiap lowongan di `jobs`:
+
+| field | isi |
+|---|---|
+| `c` | nama perusahaan |
+| `r` | posisi |
+| `k` | kategori: `direct`, `adjacent`, `general`, `backup` |
+| `u` | link lowongan (https) |
+| `s` | status: `baru`, `buka`, `cek`, `program` |
+| `dl` | deadline `YYYY-MM-DD` (opsional) |
+| `m` | lokasi · durasi · sistem kerja |
+| `n` | catatan singkat |
+| `added` | tanggal masuk daftar `YYYY-MM-DD` |
+
+`updated` di atas file = tanggal update terakhir (tampil di halaman).
